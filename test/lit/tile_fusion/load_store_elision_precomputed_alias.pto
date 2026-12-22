@@ -22,15 +22,15 @@ module attributes {pto.target_arch = "a5"} {
       %out = pto.alloc_tile : !pto.tile_buf<vec, 1x128xf32>
       %dst = pto.tile_buf_addr %out : !pto.tile_buf<vec, 1x128xf32> -> !pto.ptr<f32, ub>
       %base = pto.tile_buf_addr %exp : !pto.tile_buf<vec, 1x128xf32> -> !pto.ptr<f32, ub>
-      %alias = pto.addptr %base, %zero : <f32, ub>, index -> <f32, ub>
+      %alias = pto.addptr %base, %zero : <f32, ub> -> <f32, ub>
       scf.for %i = %zero to %cols step %step {
-        %x = pto.vlds %src[%i] : !pto.ptr<f32, ub>, index -> !pto.vreg<64xf32>
+        %x = pto.vlds %src[%i] : !pto.ptr<f32, ub> -> !pto.vreg<64xf32>
         %e = pto.vexp %x, %mask : !pto.vreg<64xf32>, !pto.mask<b32> -> !pto.vreg<64xf32>
-        pto.vsts %e, %base[%i], %mask : !pto.vreg<64xf32>, !pto.ptr<f32, ub>, index, !pto.mask<b32>
+        pto.vsts %e, %base[%i], %mask : !pto.vreg<64xf32>, !pto.ptr<f32, ub>, !pto.mask<b32>
       }
       scf.for %j = %zero to %cols step %step {
-        %v = pto.vlds %alias[%j] : !pto.ptr<f32, ub>, index -> !pto.vreg<64xf32>
-        pto.vsts %v, %dst[%j], %mask : !pto.vreg<64xf32>, !pto.ptr<f32, ub>, index, !pto.mask<b32>
+        %v = pto.vlds %alias[%j] : !pto.ptr<f32, ub> -> !pto.vreg<64xf32>
+        pto.vsts %v, %dst[%j], %mask : !pto.vreg<64xf32>, !pto.ptr<f32, ub>, !pto.mask<b32>
       }
       pto.yield(%out) : (!pto.tile_buf<vec, 1x128xf32>) -> ()
     } {pto.fusion.group_id = 0 : i64} : !pto.tile_buf<vec, 1x128xf32>
