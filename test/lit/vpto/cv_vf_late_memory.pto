@@ -1,5 +1,7 @@
 // RUN: ptoas %s --pto-arch=a5 --pto-level=level2 --pto-backend=vpto --enable-vmi --enable-op-fusion --cann-output-version=9.2.0 --cv-prepare-vf --emit-pto-ir -o %t.prepared
 // RUN: FileCheck %s --check-prefix=PREPARED < %t.prepared
+// RUN: not ptoas %s --pto-arch=a5 --pto-level=level2 --pto-backend=vpto --enable-vmi --enable-op-fusion --cann-output-version=9.2.0 --cv-prepare-vf --emit-pto-ir --apply-single-core-pipeline --enable-insert-sync -o %t.mixed 2>&1 | FileCheck %s --check-prefix=MIXED
+// RUN: not ptoas %t.prepared --pto-arch=a5 --pto-level=level2 --pto-backend=vpto --enable-vmi --enable-op-fusion --cann-output-version=9.2.0 --cv-apply-vf --enable-insert-sync --enable-vecscope-mem-bar --apply-single-core-pipeline --emit-vpto -o %t.mixed 2>&1 | FileCheck %s --check-prefix=MIXED
 // RUN: ptoas %t.prepared --pto-arch=a5 --pto-level=level2 --pto-backend=vpto --enable-vmi --enable-op-fusion --cann-output-version=9.2.0 --cv-apply-vf --enable-insert-sync --enable-vecscope-mem-bar --cv-feedback=%t.feedback --emit-vpto -o %t.final
 // RUN: FileCheck %s --check-prefix=FINAL < %t.final
 // RUN: FileCheck %s --check-prefix=FEEDBACK < %t.feedback
@@ -37,6 +39,7 @@ module attributes {pto.target_arch = "a5", pto.backend = "vpto", pto.kernel_kind
 // PREPARED-DAG: no_inline
 // PREPARED-DAG: "pto.vlds"
 // PREPARED-DAG: "pto.vsts"
+// MIXED: single-core pipeline requires insert-sync and cannot use CV preparation/application
 // FINAL: pto.cv.memory_planner_invoked = true
 // FINAL: func.func private @late_binding__cv_vf_0
 // FEEDBACK: "memory_basis": "compiler_layout"

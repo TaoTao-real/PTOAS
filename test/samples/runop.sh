@@ -47,7 +47,7 @@ for model_path in "${BASE_DIR}"/Qwen* "${BASE_DIR}"/Deepseek*; do
       ;;
   esac
 done
-PTO_PTO_DIRS="${PTO_PTO_DIRS:-Sync${MODEL_PTO_DIRS} CommSync Img2col ConvPipeline \
+PTO_PTO_DIRS="${PTO_PTO_DIRS:-Sync${MODEL_PTO_DIRS} CommSync Img2col ConvPipeline CVCostModel \
 Prelu Rem Rems Gemvmx MatmulMxLowPrecision TquantMx TquantMxDn Movfp \
 Interleave DeInterleave PairReduceSum}"
 ENABLE_BC=0
@@ -96,7 +96,7 @@ sample_dir_arch() {
   case "$1" in
     TPipe|TAxpy|TColArgMax|TColArgMin|TConcatIdx|\
       TRowArgMax|TRowArgMin|Qwen*A3|Deepseek*A3) printf 'a3\n' ;;
-    Qwen*A5|Deepseek*A5|Img2col|ConvPipeline|TquantMx|TquantMxDn|Interleave|DeInterleave|PairReduceSum) printf 'a5\n' ;;
+    Qwen*A5|Deepseek*A5|Img2col|ConvPipeline|CVCostModel|TquantMx|TquantMxDn|Interleave|DeInterleave|PairReduceSum) printf 'a5\n' ;;
   esac
 }
 
@@ -335,9 +335,11 @@ process_one_dir() {
     return 0
   fi
 
-  # Run every .py file in this directory (no requirement that name matches folder).
+  # CVCostModel uses a checked-in PTO fixture. Its Python files are tools and
+  # tests with their own arguments, not programs that print PTO to stdout.
   local f mlir ptobc_file decoded_pto cpp base overall=0
   for f in "$dir"/*.py; do
+    [[ "$A" == "CVCostModel" ]] && break
     [[ -f "$f" ]] || continue
     case "$(basename "$f")" in
       *_golden.py|*_compare.py|*_golden_*.py)

@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+
+# The sample is a direct A5 PTO input. The neighboring Python tools require
+# their own arguments and must never be invoked as kernel generators.
+# RUN: env PTOAS_BIN=ptoas PYTHON_BIN=/usr/bin/false PTOAS_OUT_DIR=%t/a5 bash %S/../../samples/runop.sh -t CVCostModel | FileCheck %s --check-prefix=A5
+# RUN: test -s %t/a5/CVCostModel/four_stage_serial.cpp
+# RUN: env PTOAS_BIN=ptoas PYTHON_BIN=/usr/bin/false PTOAS_FLAGS=--pto-arch=a3 PTOAS_OUT_DIR=%t/a3 bash %S/../../samples/runop.sh -t CVCostModel | FileCheck %s --check-prefix=A3
+# A5-NOT: FAIL
+# A5: CVCostModel(four_stage_serial.pto) OK generated: four_stage_serial.cpp
+# A5-NOT: FAIL
+# A3: CVCostModel(four_stage_serial.pto) SKIP requires --pto-arch=a5
