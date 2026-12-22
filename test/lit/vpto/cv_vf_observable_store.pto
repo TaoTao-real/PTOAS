@@ -8,7 +8,7 @@
 
 // A resultless outlined VF writes through its UB argument. The caller
 // consumes this row after the helper returns.
-// RUN: ptoas %s --pto-arch=a5 --pto-level=level2 --pto-backend=vpto --enable-op-fusion --vpto-scheduler=off --cann-output-version=9.2.0 --cv-prepare-vf --emit-pto-ir -o %t
+// RUN: ptoas %s --pto-arch=a5 --pto-level=level2 --pto-backend=vpto --enable-vmi --enable-op-fusion --vpto-scheduler=off --cann-output-version=9.2.0 --cv-prepare-vf --emit-pto-ir -o %t
 // RUN: FileCheck %s < %t
 
 module attributes {pto.target_arch = "a5", pto.backend = "vpto", pto.kernel_kind = #pto.kernel_kind<vector>} {
